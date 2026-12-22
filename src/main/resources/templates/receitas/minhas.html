@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Minhas receitas · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('minhas')}"></header>
+
+<main class="mc-principal">
+  <div class="mc-cabecalho-pagina">
+    <h1>Minhas receitas</h1>
+    <a class="mc-botao" th:href="@{/receitas/nova}">Nova receita</a>
+  </div>
+
+  <div th:replace="~{fragments/alertas :: mensagem}"></div>
+
+  <div class="mc-cartao mc-vazio" th:if="${pagina.empty}">
+    <h2>Você ainda não publicou receitas</h2>
+    <p class="mc-texto-sec">Tem um prato especial? Conte para a comunidade.</p>
+  </div>
+
+  <div class="mc-tabela-rolagem" th:unless="${pagina.empty}">
+    <table class="mc-tabela">
+      <thead>
+        <tr>
+          <th scope="col">Receita</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Publicada em</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="item : ${pagina.content}">
+          <td><a th:href="@{/receitas/{id}(id=${item.id})}" th:text="${item.titulo}">Macarrão cremoso</a></td>
+          <td th:text="${item.categoria}">Massas</td>
+          <td th:text="${#temporals.format(item.publicadaEm, 'dd/MM/yyyy HH:mm')}">22/12/2026 12:00</td>
+          <td>
+            <span class="mc-situacao" th:classappend="${item.oculta} ? 'mc-situacao-inativo' : 'mc-situacao-ativo'"
+                  th:text="${item.oculta} ? 'Oculta pela moderação' : 'Publicada'">Publicada</span>
+          </td>
+          <td>
+            <a th:href="@{/receitas/{id}/editar(id=${item.id})}"
+               th:attr="aria-label=${'Editar ' + item.titulo}">Editar</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mc-lista-rodape" th:unless="${pagina.empty}">
+    <span th:text="${pagina.totalElements + (pagina.totalElements == 1 ? ' receita' : ' receitas')}">3 receitas</span>
+    <form class="mc-paginacao" method="get" th:action="@{/receitas/minhas}" th:if="${pagina.totalPages > 1}" aria-label="Paginação">
+      <th:block th:replace="~{fragments/paginacao :: controles(${pagina})}"></th:block>
+    </form>
+  </div>
+</main>
+</body>
+</html>

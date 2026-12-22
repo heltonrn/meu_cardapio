@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Controles de paginação comuns a todas as listas.
+
+  Uso, dentro de um formulário GET da própria tela, que guarda os filtros em
+  campos ocultos:
+      <form class="mc-paginacao" method="get" th:action="@{/admin/ingredientes}"
+            th:if="${pagina.totalPages > 1}" aria-label="Paginação">
+        <input type="hidden" name="busca" th:value="${busca}">
+        <th:block th:replace="~{fragments/paginacao :: controles(${pagina})}"></th:block>
+      </form>
+
+  "pagina" é o objeto Page devolvido pelo serviço (a primeira página é a 0).
+  Cada botão envia o número da página de destino no parâmetro "pagina". Na
+  primeira e na última página, o botão que não leva a lugar nenhum fica
+  desabilitado. O estilo está em meu-cardapio.css (.mc-paginacao).
+-->
+<th:block th:fragment="controles(pagina)">
+  <button type="submit" class="mc-botao mc-botao-secundario" name="pagina" th:value="${pagina.number - 1}"
+          th:disabled="${pagina.first}">← Anterior</button>
+  <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|">Página 1 de 1</span>
+  <button type="submit" class="mc-botao mc-botao-secundario" name="pagina" th:value="${pagina.number + 1}"
+          th:disabled="${pagina.last}">Próxima →</button>
+</th:block>
+
+</body>
+</html>

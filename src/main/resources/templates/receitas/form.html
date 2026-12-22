@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title th:text="|${tituloPagina} · Meu Cardápio|">Nova receita · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('minhas')}"></header>
+
+<main class="mc-principal">
+  <div class="mc-cartao mc-formulario">
+    <h1 th:text="${tituloPagina}">Nova receita</h1>
+
+    <!-- "acao" vem do controller: /receitas (nova) ou /receitas/ID (edição). -->
+    <form th:action="@{${acao}}" th:object="${formulario}" method="post" novalidate>
+      <div th:replace="~{fragments/alertas :: erros}"></div>
+
+      <!-- <fieldset> + <legend> agrupam campos relacionados; o leitor de tela
+           anuncia o nome do grupo ao entrar nele. -->
+      <fieldset class="mc-grupo">
+        <legend>Sobre a receita</legend>
+
+        <div class="mc-campo">
+          <label for="titulo">Título</label>
+          <input class="mc-input" type="text" maxlength="120" required th:field="*{titulo}"
+                 th:classappend="${#fields.hasErrors('titulo')} ? 'mc-input-erro'">
+          <span class="mc-campo-erro" th:errors="*{titulo}">Erro</span>
+        </div>
+
+        <div class="mc-campo">
+          <label for="descricao">Descrição</label>
+          <textarea class="mc-input" rows="2" maxlength="500" th:field="*{descricao}" aria-describedby="descricao-ajuda"
+                    th:classappend="${#fields.hasErrors('descricao')} ? 'mc-input-erro'"></textarea>
+          <span class="mc-campo-ajuda" id="descricao-ajuda">Opcional. Um resumo curto, que aparece no feed.</span>
+          <span class="mc-campo-erro" th:errors="*{descricao}">Erro</span>
+        </div>
+
+        <div class="mc-linha-campos">
+          <div class="mc-campo mc-campo-crescer">
+            <label for="categoriaId">Categoria</label>
+            <select class="mc-input" required th:field="*{categoriaId}"
+                    th:classappend="${#fields.hasErrors('categoriaId')} ? 'mc-input-erro'">
+              <option value="">Selecione</option>
+              <option th:each="categoria : ${opcoes.categorias}" th:value="${categoria.id}"
+                      th:text="${categoria.icone != null ? categoria.icone + ' ' + categoria.nome : categoria.nome}">Massas</option>
+            </select>
+            <span class="mc-campo-erro" th:errors="*{categoriaId}">Erro</span>
+          </div>
+
+          <div class="mc-campo mc-campo-pequeno">
+            <label for="dificuldade">Dificuldade</label>
+            <select class="mc-input" required th:field="*{dificuldade}"
+                    th:classappend="${#fields.hasErrors('dificuldade')} ? 'mc-input-erro'">
+              <option value="">Selecione</option>
+              <option th:each="opcao : ${dificuldades}" th:value="${opcao}" th:text="${opcao.rotulo}">Fácil</option>
+            </select>
+            <span class="mc-campo-erro" th:errors="*{dificuldade}">Erro</span>
+          </div>
+
+          <div class="mc-campo mc-campo-pequeno">
+            <label for="tempoPreparoMinutos">Tempo (minutos)</label>
+            <input class="mc-input" type="number" min="1" max="1440" step="1" required th:field="*{tempoPreparoMinutos}"
+                   th:classappend="${#fields.hasErrors('tempoPreparoMinutos')} ? 'mc-input-erro'">
+            <span class="mc-campo-erro" th:errors="*{tempoPreparoMinutos}">Erro</span>
+          </div>
+
+          <div class="mc-campo mc-campo-pequeno">
+            <label for="rendimentoPorcoes">Rende (porções)</label>
+            <input class="mc-input" type="number" min="1" max="500" step="1" required th:field="*{rendimentoPorcoes}"
+                   th:classappend="${#fields.hasErrors('rendimentoPorcoes')} ? 'mc-input-erro'">
+            <span class="mc-campo-erro" th:errors="*{rendimentoPorcoes}">Erro</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mc-grupo">
+        <legend>Ocasiões</legend>
+        <p class="mc-campo-ajuda">Para quando esta receita serve? Marque pelo menos uma.</p>
+        <!-- Várias caixas com o mesmo th:field formam uma lista: as marcadas
+             chegam ao servidor em formulario.ocasiaoIds. -->
+        <div class="mc-opcoes">
+          <label class="mc-opcao" th:each="ocasiao : ${opcoes.ocasioes}">
+            <input type="checkbox" th:field="*{ocasiaoIds}" th:value="${ocasiao.id}">
+            <span th:text="${ocasiao.nome}">Almoço</span>
+          </label>
+        </div>
+        <span class="mc-campo-erro" th:errors="*{ocasiaoIds}">Erro</span>
+      </fieldset>
+
+      <fieldset class="mc-grupo">
+        <legend>Características alimentares</legend>
+        <p class="mc-campo-ajuda">Opcional. Marque só o que você tem certeza: a informação é de sua responsabilidade.</p>
+        <div class="mc-opcoes">
+          <label class="mc-opcao" th:each="caracteristica : ${opcoes.caracteristicas}">
+            <input type="checkbox" th:field="*{caracteristicaIds}" th:value="${caracteristica.id}">
+            <span th:text="${caracteristica.nome}">Vegetariana</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="mc-grupo">
+        <legend>Ingredientes</legend>
+        <p class="mc-campo-ajuda">Preencha uma linha por ingrediente, na ordem em que devem aparecer. Deixe a
+          quantidade e a unidade em branco para um ingrediente "a gosto". Linhas em branco são ignoradas.</p>
+
+        <!-- Cada linha é um item de formulario.itens. O índice entre __ __ é
+             calculado antes (pré-processamento do Thymeleaf), e o nome do campo
+             vira itens[0].ingredienteId, itens[1].ingredienteId... O Spring usa
+             esses nomes para remontar a lista no servidor. -->
+        <div class="mc-item" th:each="item, posicao : *{itens}">
+          <label class="mc-campo mc-campo-crescer">
+            <span>Ingrediente</span>
+            <select class="mc-input" th:field="*{itens[__${posicao.index}__].ingredienteId}">
+              <option value="">Selecione</option>
+              <option th:each="ingrediente : ${opcoes.ingredientes}" th:value="${ingrediente.id}"
+                      th:text="${ingrediente.nome}">Farinha de trigo</option>
+            </select>
+          </label>
+          <label class="mc-campo mc-campo-mini">
+            <span>Quantidade</span>
+            <input class="mc-input" type="number" min="0.001" step="0.001"
+                   th:field="*{itens[__${posicao.index}__].quantidade}"
+                   th:classappend="${#fields.hasErrors('itens[__${posicao.index}__].quantidade')} ? 'mc-input-erro'">
+            <span class="mc-campo-erro" th:errors="*{itens[__${posicao.index}__].quantidade}">Erro</span>
+          </label>
+          <label class="mc-campo mc-campo-pequeno">
+            <span>Unidade</span>
+            <select class="mc-input" th:field="*{itens[__${posicao.index}__].unidadeMedidaId}">
+              <option value="">A gosto</option>
+              <option th:each="unidade : ${opcoes.unidades}" th:value="${unidade.id}"
+                      th:text="${unidade.nome + ' (' + unidade.abreviacao + ')'}">Xícara (xíc.)</option>
+            </select>
+          </label>
+          <label class="mc-campo mc-campo-crescer">
+            <span>Observação</span>
+            <input class="mc-input" type="text" maxlength="120" placeholder="Ex.: picado, sem casca"
+                   th:field="*{itens[__${posicao.index}__].observacao}">
+            <span class="mc-campo-erro" th:errors="*{itens[__${posicao.index}__].observacao}">Erro</span>
+          </label>
+        </div>
+
+        <!-- Este botão envia o formulário com o parâmetro maisLinhas: a tela
+             volta com mais linhas, mantendo tudo o que já foi digitado, sem
+             validar nem gravar. Não usa JavaScript. -->
+        <button type="submit" name="maisLinhas" value="1" class="mc-botao mc-botao-secundario">Mais linhas</button>
+      </fieldset>
+
+      <fieldset class="mc-grupo">
+        <legend>Modo de preparo</legend>
+        <div class="mc-campo">
+          <label for="modoPreparo">Como fazer</label>
+          <textarea class="mc-input" rows="12" maxlength="10000" required th:field="*{modoPreparo}"
+                    aria-describedby="modoPreparo-ajuda"
+                    th:classappend="${#fields.hasErrors('modoPreparo')} ? 'mc-input-erro'"></textarea>
+          <span class="mc-campo-ajuda" id="modoPreparo-ajuda">Escreva livremente. As quebras de linha são mantidas.</span>
+          <span class="mc-campo-erro" th:errors="*{modoPreparo}">Erro</span>
+        </div>
+      </fieldset>
+
+      <div class="mc-formulario-acoes">
+        <button type="submit" class="mc-botao" th:text="${idReceita == null} ? 'Publicar receita' : 'Salvar alterações'">Publicar receita</button>
+        <a class="mc-botao mc-botao-secundario"
+           th:href="${idReceita == null} ? @{/receitas/minhas} : @{/receitas/{id}(id=${idReceita})}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

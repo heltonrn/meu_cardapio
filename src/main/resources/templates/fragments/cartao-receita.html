@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Cartão de receita, usado no feed, no Explorar e na página do autor.
+
+  Uso:
+      <th:block th:each="cartao : ${pagina.content}">
+        <article th:replace="~{fragments/cartao-receita :: cartao(${cartao}, 'feed')}"></article>
+      </th:block>
+
+  O segundo parâmetro é o nome da tela que está usando o cartão ('feed',
+  'explorar' ou 'autor'). Ele serve para a exclusão voltar à mesma tela.
+
+  O parâmetro é um CartaoReceita (pacote receita), que já traz os textos
+  prontos. Todo texto vem por th:text, que escapa o conteúdo: o que o usuário
+  digitou aparece como texto e nunca é interpretado como HTML.
+-->
+<article class="mc-post" th:fragment="cartao(c, origem)">
+  <div class="mc-post-topo">
+    <span class="mc-avatar" aria-hidden="true" th:text="${c.autorIniciais}">MA</span>
+    <div class="mc-post-autor">
+      <a th:href="@{/autores/{id}(id=${c.autorId})}" th:text="${c.autorNome}">Mariana Alves</a>
+      <small th:text="${'Compartilhou uma receita · ' + c.publicadaHa}">Compartilhou uma receita · há 18 minutos</small>
+    </div>
+    <!--
+      Menu "···", que só existe para o autor da receita.
+
+      <details> é um elemento do próprio HTML que abre e fecha ao clicar no
+      <summary>, sem JavaScript, e já funciona pelo teclado (Enter ou espaço).
+      Para acrescentar uma opção no futuro, basta mais um item na lista.
+
+      Esconder o menu de quem não é o autor é só conforto visual: quem impede
+      a edição por terceiros é o ReceitaService.
+    -->
+    <details class="mc-menu" th:if="${c.doAutor}">
+      <summary th:attr="aria-label=${'Opções da receita ' + c.titulo}"><span aria-hidden="true">···</span></summary>
+      <ul class="mc-menu-lista">
+        <li><a th:href="@{/receitas/{id}/editar(id=${c.id})}">Editar</a></li>
+        <!-- "Excluir" não apaga nada: só abre a caixa de confirmação que está
+             no fim deste cartão. O popovertarget aponta para o id dela, que
+             leva o id da receita para não se repetir entre os cartões. -->
+        <li><button type="button" class="mc-menu-perigo" th:attr="popovertarget=${'confirmar-exclusao-' + c.id}">Excluir</button></li>
+      </ul>
+    </details>
+  </div>
+
+  <h3 class="mc-post-titulo"><a th:href="@{/receitas/{id}(id=${c.id})}" th:text="${c.titulo}">Macarrão cremoso da família</a></h3>
+
+  <!-- A miniatura é decorativa aqui (o título, logo acima, já é o link e já
+       descreve a receita); por isso alt="" e aria-hidden. loading="lazy" faz o
+       navegador baixar a imagem só quando ela estiver perto de aparecer. -->
+  <a class="mc-post-foto" th:if="${c.fotoVersao != null}" th:href="@{/receitas/{id}(id=${c.id})}" tabindex="-1" aria-hidden="true">
+    <img th:src="@{/receitas/{id}/miniatura(id=${c.id}, v=${c.fotoVersao})}" alt="" loading="lazy">
+  </a>
+
+  <div class="mc-post-corpo">
+    <span class="mc-etiqueta mc-etiqueta-categoria" th:text="${c.categoria}">🍝 Massas</span>
+    <p class="mc-post-descricao" th:if="${c.descricao != null}" th:text="${c.descricao}">Uma receita prática.</p>
+
+    <ul class="mc-post-fatos">
+      <li th:text="${c.tempoPreparoMinutos + ' min'}">30 min</li>
+      <li th:text="${c.dificuldade}">Fácil</li>
+      <li th:text="${c.rendimentoPorcoes == 1 ? 'Serve 1 pessoa' : 'Serve ' + c.rendimentoPorcoes + ' pessoas'}">Serve 4 pessoas</li>
+    </ul>
+
+    <ul class="mc-etiquetas" th:unless="${#lists.isEmpty(c.etiquetas)}" aria-label="Características e ocasiões">
+      <li class="mc-etiqueta" th:each="etiqueta : ${c.etiquetas}" th:text="${etiqueta}">Vegetariana</li>
+    </ul>
+  </div>
+
+  <!--
+    Confirmação da exclusão (mesmo padrão da página da receita): o atributo
+    popover faz o navegador mostrar a caixa no centro da tela, sem JavaScript.
+    A exclusão vai por POST, com o token CSRF que o th:action inclui, e quem
+    confere se o usuário é mesmo o autor é o ReceitaService.
+  -->
+  <div th:if="${c.doAutor}" th:id="${'confirmar-exclusao-' + c.id}" popover class="mc-dialogo" role="dialog"
+       th:attr="aria-labelledby=${'confirmar-exclusao-titulo-' + c.id}">
+    <h2 th:id="${'confirmar-exclusao-titulo-' + c.id}">Excluir esta receita?</h2>
+    <p>A receita <strong th:text="${c.titulo}">Macarrão cremoso</strong> será apagada e não poderá ser recuperada.</p>
+    <form class="mc-dialogo-acoes" th:action="@{/receitas/{id}/excluir(id=${c.id})}" method="post">
+      <!-- Diz ao ReceitaController de que tela veio o pedido, para ele voltar a ela. -->
+      <input type="hidden" name="origem" th:value="${origem}">
+      <button type="button" class="mc-botao mc-botao-secundario" popovertargetaction="hide" autofocus
+              th:attr="popovertarget=${'confirmar-exclusao-' + c.id}">Cancelar</button>
+      <button type="submit" class="mc-botao mc-botao-perigo">Sim, excluir</button>
+    </form>
+  </div>
+</article>
+
+</body>
+</html>

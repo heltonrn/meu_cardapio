@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Esqueci minha senha · Meu Cardápio</title>
+</head>
+<body class="mc">
+<main class="mc-centro">
+  <div class="mc-centro-caixa">
+
+    <a class="mc-marca" th:href="@{/login}" aria-label="Meu Cardápio">
+      <img th:src="@{/img/meu-cardapio-icone.svg}" alt="">
+      <span class="mc-marca-nome">Meu <b>Cardápio</b></span>
+    </a>
+
+    <div class="mc-cartao">
+      <h1>Esqueci minha senha</h1>
+      <p class="mc-subtitulo mc-texto-sec">Informe o e-mail da sua conta para receber um link e criar uma nova senha.</p>
+
+      <div class="mc-alerta mc-alerta-aviso" role="status">
+        <strong>Em breve:</strong> a recuperação de senha ainda não está disponível.
+      </div>
+
+      <!--
+        TELA DE DEMONSTRAÇÃO: mostra como a recuperação vai ser, mas ainda não
+        faz nada. O <fieldset disabled> desabilita todos os campos de dentro
+        dele, e o formulário não tem action: nada é enviado ao servidor.
+      -->
+      <form>
+        <fieldset class="mc-fieldset" disabled>
+          <div class="mc-campo">
+            <label for="email">E-mail</label>
+            <input class="mc-input" type="email" id="email" name="email" autocomplete="email">
+          </div>
+          <button type="submit" class="mc-botao mc-botao-largo">Enviar link</button>
+        </fieldset>
+      </form>
+
+      <p class="mc-rodape-cartao"><a th:href="@{/login}">Voltar para o login</a></p>
+    </div>
+
+  </div>
+</main>
+</body>
+</html>

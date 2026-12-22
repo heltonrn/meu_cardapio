@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Unidades de medida · Administração · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('admin')}"></header>
+
+<main class="mc-principal">
+  <nav th:replace="~{fragments/admin :: menu('unidades')}"></nav>
+
+  <div class="mc-cabecalho-pagina">
+    <h1>Unidades de medida</h1>
+    <a class="mc-botao" th:href="@{/admin/unidades/novo}">Nova unidade de medida</a>
+  </div>
+
+  <div th:replace="~{fragments/alertas :: mensagem}"></div>
+
+  <!-- Busca por GET: o filtro fica no endereço e sobrevive à troca de página. -->
+  <form class="mc-busca" th:action="@{/admin/unidades}" method="get" role="search">
+    <label for="busca">Buscar pelo nome</label>
+    <input class="mc-input" type="search" id="busca" name="busca" th:value="${busca}">
+    <button type="submit" class="mc-botao mc-botao-secundario">Buscar</button>
+  </form>
+
+  <div class="mc-cartao mc-vazio" th:if="${pagina.empty}">
+    <h2>Nada por aqui</h2>
+    <p class="mc-texto-sec" th:text="${#strings.isEmpty(busca)} ? 'Ainda não há registros.' : 'Nenhum registro com esse nome.'">Ainda não há registros.</p>
+  </div>
+
+  <div class="mc-tabela-rolagem" th:unless="${pagina.empty}">
+    <table class="mc-tabela">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Nome</th>
+          <th scope="col">Abreviação</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="item : ${pagina.content}">
+          <td class="mc-coluna-id" th:text="${item.id}">1</td>
+          <td th:text="${item.nome}">Nome</td>
+          <td th:text="${item.abreviacao}">Abreviação</td>
+          <!-- A situação aparece em texto, e não só pela cor. -->
+          <td>
+            <span class="mc-situacao" th:classappend="${item.ativo} ? 'mc-situacao-ativo' : 'mc-situacao-inativo'"
+                  th:text="${item.ativo} ? 'Ativo' : 'Inativo'">Ativo</span>
+          </td>
+          <td>
+            <div class="mc-acoes">
+              <a th:href="@{/admin/unidades/{id}/editar(id=${item.id})}"
+                 th:attr="aria-label=${'Editar ' + item.nome}">Editar</a>
+              <!-- Inativar e ativar mudam dados, então vão por POST (com o token CSRF do th:action). -->
+              <form th:action="@{/admin/unidades/{id}/situacao(id=${item.id})}" method="post">
+                <input type="hidden" name="ativo" th:value="${!item.ativo}">
+                <button type="submit" class="mc-botao-link"
+                        th:text="${item.ativo} ? 'Inativar' : 'Ativar'"
+                        th:attr="aria-label=${(item.ativo ? 'Inativar ' : 'Ativar ') + item.nome}">Inativar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Rodapé da lista: total de registros e, se houver mais de uma página, os
+       controles. O formulário é GET e leva a busca em um campo oculto, para o
+       filtro não se perder ao trocar de página. -->
+  <div class="mc-lista-rodape" th:unless="${pagina.empty}">
+    <span th:text="${pagina.totalElements + (pagina.totalElements == 1 ? ' unidade de medida' : ' unidades de medida')}">10 registros</span>
+    <form class="mc-paginacao" method="get" th:action="@{/admin/unidades}" th:if="${pagina.totalPages > 1}" aria-label="Paginação">
+      <input type="hidden" name="busca" th:value="${busca}">
+      <th:block th:replace="~{fragments/paginacao :: controles(${pagina})}"></th:block>
+    </form>
+  </div>
+</main>
+</body>
+</html>

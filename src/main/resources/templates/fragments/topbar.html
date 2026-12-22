@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--
+  Barra superior das telas internas (só aparece para quem está logado).
+
+  Uso, logo depois do <body class="mc">:
+      <header th:replace="~{fragments/topbar :: topbar('feed')}"></header>
+
+  O parâmetro diz qual item do menu está ativo. O item ativo recebe
+  aria-current="page", que serve tanto para o estilo quanto para o leitor de
+  tela.
+
+  "Sair" é um formulário enviado por POST, e não um link: o Spring Security
+  só aceita o logout com o token CSRF, que o th:action inclui sozinho.
+-->
+<header class="mc-topbar" th:fragment="topbar(ativo)">
+	<div class="mc-topbar-interna">
+		<a class="mc-marca" th:href="@{/}" aria-label="Meu Cardápio — início">
+			<img th:src="@{/img/meu-cardapio-icone.svg}" alt="">
+			<span class="mc-marca-nome">Meu <b>Cardápio</b></span>
+		</a>
+
+		<nav class="mc-nav" aria-label="Navegação principal">
+			<a th:href="@{/}" th:attr="aria-current=${ativo == 'feed'} ? 'page'">Feed</a>
+			<a th:href="@{/explorar}" th:attr="aria-current=${ativo == 'explorar'} ? 'page'">Explorar</a>
+			<a th:href="@{/receitas/minhas}" th:attr="aria-current=${ativo == 'minhas'} ? 'page'">Minhas receitas</a>
+			<!-- sec:authorize esconde o link de quem não é administrador. Isso é só
+			     conforto visual: quem protege a área é a SecurityConfig. -->
+			<a th:href="@{/admin}" sec:authorize="hasRole('ADMINISTRADOR')"
+				th:attr="aria-current=${ativo == 'admin'} ? 'page'">Administração</a>
+		</nav>
+
+		<!-- Busca rápida: leva ao Explorar com o texto digitado. O rótulo fica
+		     escondido da tela, mas é lido pelo leitor de tela. -->
+		<form class="mc-topbar-busca" th:action="@{/explorar}" method="get" role="search">
+			<label class="mc-so-leitor" for="busca-rapida">Buscar receitas</label>
+			<input class="mc-input" type="search" id="busca-rapida" name="texto" maxlength="100" placeholder="Buscar receitas">
+		</form>
+
+		<div class="mc-topbar-conta">
+			<a class="mc-botao mc-botao-compacto" th:href="@{/receitas/nova}">+ Nova receita</a>
+			<!-- "principal" é o UsuarioLogado (pacote seguranca). -->
+			<span class="mc-avatar" aria-hidden="true" sec:authentication="principal.iniciais">MA</span>
+			<span class="mc-topbar-nome" sec:authentication="principal.nome">Maria Alves</span>
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="mc-botao mc-botao-secundario">Sair</button>
+			</form>
+		</div>
+	</div>
+</header>
+
+</body>
+</html>

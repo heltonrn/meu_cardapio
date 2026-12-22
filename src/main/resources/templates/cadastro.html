@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Criar conta · Meu Cardápio</title>
+</head>
+<body class="mc">
+<main class="mc-centro">
+  <div class="mc-centro-caixa">
+
+    <a class="mc-marca" th:href="@{/login}" aria-label="Meu Cardápio">
+      <img th:src="@{/img/meu-cardapio-icone.svg}" alt="">
+      <span class="mc-marca-nome">Meu <b>Cardápio</b></span>
+    </a>
+
+    <div class="mc-cartao">
+      <h1>Criar conta</h1>
+      <p class="mc-subtitulo mc-texto-sec">É gratuito. Depois de criar a conta, você já pode entrar.</p>
+
+      <!--
+        th:object liga o formulário ao objeto "formulario" (CadastroFormulario).
+        th:field="*{nome}" preenche id, name e value do campo.
+        Quando a validação falha, a tela volta com o que a pessoa digitou, menos
+        as senhas: o Thymeleaf nunca devolve o valor de um campo type="password".
+        novalidate desliga a validação do navegador; quem valida é o servidor,
+        e as mensagens são as do CadastroFormulario.
+      -->
+      <form th:action="@{/cadastro}" th:object="${formulario}" method="post" novalidate>
+        <div th:replace="~{fragments/alertas :: erros}"></div>
+
+        <div class="mc-campo">
+          <label for="nome">Nome</label>
+          <input class="mc-input" type="text" th:field="*{nome}" autocomplete="name" maxlength="120" required
+                 th:classappend="${#fields.hasErrors('nome')} ? 'mc-input-erro'">
+          <span class="mc-campo-erro" th:errors="*{nome}">Erro do nome</span>
+        </div>
+
+        <div class="mc-campo">
+          <label for="email">E-mail</label>
+          <input class="mc-input" type="email" th:field="*{email}" autocomplete="email" maxlength="254" required
+                 th:classappend="${#fields.hasErrors('email')} ? 'mc-input-erro'">
+          <span class="mc-campo-erro" th:errors="*{email}">Erro do e-mail</span>
+        </div>
+
+        <div class="mc-campo">
+          <label for="senha">Senha</label>
+          <input class="mc-input" type="password" th:field="*{senha}" autocomplete="new-password"
+                 minlength="8" maxlength="72" required aria-describedby="senha-ajuda"
+                 th:classappend="${#fields.hasErrors('senha')} ? 'mc-input-erro'">
+          <span class="mc-campo-ajuda" id="senha-ajuda">De 8 a 72 caracteres.</span>
+          <span class="mc-campo-erro" th:errors="*{senha}">Erro da senha</span>
+        </div>
+
+        <div class="mc-campo">
+          <label for="confirmacaoSenha">Repita a senha</label>
+          <input class="mc-input" type="password" th:field="*{confirmacaoSenha}" autocomplete="new-password"
+                 maxlength="72" required
+                 th:classappend="${#fields.hasErrors('confirmacaoSenha')} ? 'mc-input-erro'">
+          <span class="mc-campo-erro" th:errors="*{confirmacaoSenha}">Erro da confirmação</span>
+        </div>
+
+        <button type="submit" class="mc-botao mc-botao-largo">Criar conta</button>
+      </form>
+
+      <p class="mc-rodape-cartao">Já tem conta? <a th:href="@{/login}">Entrar</a></p>
+    </div>
+
+  </div>
+</main>
+</body>
+</html>

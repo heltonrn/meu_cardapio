@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Entrar · Meu Cardápio</title>
+</head>
+<body class="mc">
+<main class="mc-centro">
+  <div class="mc-centro-caixa">
+
+    <a class="mc-marca" th:href="@{/login}" aria-label="Meu Cardápio">
+      <img th:src="@{/img/meu-cardapio-icone.svg}" alt="">
+      <span class="mc-marca-nome">Meu <b>Cardápio</b></span>
+    </a>
+
+    <div class="mc-cartao">
+      <h1>Entrar</h1>
+      <p class="mc-subtitulo mc-texto-sec">Acesse a comunidade para ver e compartilhar receitas.</p>
+
+      <!-- O Spring Security volta para /login?erro quando o e-mail ou a senha
+           não conferem. A mensagem é a mesma nos dois casos, de propósito:
+           assim ninguém descobre se um e-mail está cadastrado. -->
+      <div class="mc-alerta mc-alerta-perigo" role="alert" th:if="${param.erro}">
+        <strong>Erro:</strong> e-mail ou senha incorretos.
+      </div>
+
+      <div class="mc-alerta mc-alerta-sucesso" role="status" th:if="${param.saiu}">
+        <strong>Pronto:</strong> você saiu da sua conta.
+      </div>
+
+      <div class="mc-alerta mc-alerta-sucesso" role="status" th:if="${param.cadastrado}">
+        <strong>Pronto:</strong> sua conta foi criada. Entre com o seu e-mail e a sua senha.
+      </div>
+
+      <!-- O th:action faz o Thymeleaf incluir sozinho o campo oculto do token CSRF. -->
+      <form th:action="@{/login}" method="post">
+        <div class="mc-campo">
+          <label for="email">E-mail</label>
+          <input class="mc-input" type="email" id="email" name="email" autocomplete="username" required autofocus>
+        </div>
+        <div class="mc-campo">
+          <label for="senha">Senha</label>
+          <input class="mc-input" type="password" id="senha" name="senha" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="mc-botao mc-botao-largo">Entrar</button>
+      </form>
+
+      <p class="mc-rodape-cartao">
+        <a th:href="@{/esqueci-senha}">Esqueci minha senha</a><br>
+        Ainda não tem conta? <a th:href="@{/cadastro}">Criar conta</a>
+      </p>
+    </div>
+
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Quadro de erros, padrão de todos os formulários do Meu Cardápio.
+
+  Uso, DENTRO do <form th:object="...">, logo no começo:
+      <div th:replace="~{fragments/alertas :: erros}"></div>
+
+  Aparece só quando o formulário voltou com erro de validação. Lista cada
+  problema (erros de campo e erros gerais) e o leitor de tela anuncia o
+  quadro, por causa do role="alert".
+-->
+<div th:fragment="erros" class="mc-alerta mc-alerta-perigo" role="alert"
+     th:if="${#fields.hasAnyErrors()}">
+  <strong>Não foi possível continuar.</strong> Corrija o que está indicado abaixo:
+  <ul class="mc-alerta-lista">
+    <li th:each="erro : ${#fields.allErrors()}" th:text="${erro}">Mensagem do erro</li>
+  </ul>
+</div>
+
+<!--
+  Mensagem de sucesso depois de uma ação (cadastrar, editar, inativar).
+
+  Uso, fora de formulários:
+      <div th:replace="~{fragments/alertas :: mensagem}"></div>
+
+  O controller envia o texto com redirecionamento.addFlashAttribute("mensagem", "...").
+  Aparece uma vez só: some quando a página é recarregada.
+-->
+<div th:fragment="mensagem" class="mc-alerta mc-alerta-sucesso" role="status" th:if="${mensagem}">
+  <strong>Pronto:</strong> <span th:text="${mensagem}">Registro gravado.</span>
+</div>
+
+<!--
+  Mensagem de erro depois de uma ação que foi recusada (por exemplo, um arquivo
+  que não é imagem).
+
+  Uso, fora de formulários:
+      <div th:replace="~{fragments/alertas :: erro}"></div>
+
+  O controller envia o texto com redirecionamento.addFlashAttribute("erro", "...").
+-->
+<div th:fragment="erro" class="mc-alerta mc-alerta-perigo" role="alert" th:if="${erro}">
+  <strong>Erro:</strong> <span th:text="${erro}">Não foi possível concluir.</span>
+</div>
+
+</body>
+</html>

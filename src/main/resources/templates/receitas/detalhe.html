@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title th:text="|${receita.titulo} · Meu Cardápio|">Receita · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('')}"></header>
+
+<main class="mc-principal">
+  <div th:replace="~{fragments/alertas :: mensagem}"></div>
+  <div th:replace="~{fragments/alertas :: erro}"></div>
+
+  <div class="mc-alerta mc-alerta-aviso" role="status" th:if="${receita.oculta}">
+    <strong>Oculta pela moderação:</strong> esta receita não aparece para os outros usuários.
+  </div>
+
+  <article class="mc-cartao mc-receita">
+    <header>
+      <span class="mc-etiqueta mc-etiqueta-categoria" th:text="${receita.categoria}">🍝 Massas</span>
+      <!-- th:text sempre escapa o conteúdo: se alguém digitar HTML ou script no
+           título, ele aparece como texto e não é executado. -->
+      <h1 th:text="${receita.titulo}">Macarrão cremoso da família</h1>
+      <p class="mc-texto-sec">
+        Por <a th:if="${receita.autorId != null}" th:href="@{/autores/{id}(id=${receita.autorId})}"><strong th:text="${receita.autor}">Maria Alves</strong></a><strong
+            th:if="${receita.autorId == null}" th:text="${receita.autor}">Maria Alves</strong>
+        · <time th:datetime="${receita.publicadaEm}"
+                th:text="${#temporals.format(receita.publicadaEm, 'dd/MM/yyyy')}">22/12/2026</time>
+      </p>
+    </header>
+
+    <!-- A foto vem do banco por um endereço da aplicação. O parâmetro "v" é a
+         versão da foto: quando ela é trocada, o endereço muda e o navegador
+         busca a nova em vez de mostrar a que guardou. -->
+    <img class="mc-receita-foto" th:if="${fotoVersao != null}"
+         th:src="@{/receitas/{id}/foto(id=${receita.id}, v=${fotoVersao})}"
+         th:alt="${'Foto da receita ' + receita.titulo}">
+
+    <p class="mc-receita-descricao" th:if="${receita.descricao != null}" th:text="${receita.descricao}">Uma receita prática.</p>
+
+    <dl class="mc-fatos">
+      <div><dt>Tempo</dt><dd th:text="${receita.tempoPreparoMinutos + ' min'}">30 min</dd></div>
+      <div><dt>Dificuldade</dt><dd th:text="${receita.dificuldade}">Fácil</dd></div>
+      <div><dt>Rende</dt><dd th:text="${receita.rendimentoPorcoes == 1 ? '1 porção' : receita.rendimentoPorcoes + ' porções'}">4 porções</dd></div>
+    </dl>
+
+    <ul class="mc-etiquetas" aria-label="Ocasiões e características">
+      <li class="mc-etiqueta" th:each="ocasiao : ${receita.ocasioes}" th:text="${ocasiao}">Almoço</li>
+      <li class="mc-etiqueta" th:each="caracteristica : ${receita.caracteristicas}" th:text="${caracteristica}">Vegetariana</li>
+    </ul>
+
+    <section>
+      <h2>Ingredientes</h2>
+      <ul class="mc-lista-ingredientes">
+        <li th:each="ingrediente : ${receita.ingredientes}" th:text="${ingrediente}">2 xíc. de Farinha de trigo</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Modo de preparo</h2>
+      <!-- O texto é escapado pelo th:text; as quebras de linha digitadas pelo
+           autor aparecem por causa do "white-space: pre-wrap" no CSS. -->
+      <p class="mc-receita-preparo" th:text="${receita.modoPreparo}">Cozinhe o macarrão.</p>
+    </section>
+
+    <!-- Envio da foto, só para o autor. enctype="multipart/form-data" é
+         obrigatório em formulários que enviam arquivo. O atributo "accept"
+         apenas ajuda a pessoa a escolher o arquivo; quem confere se é mesmo
+         uma imagem é o servidor (ProcessadorDeImagem). -->
+    <section class="mc-foto-envio" th:if="${receita.doAutor}">
+      <h2 th:text="${fotoVersao == null} ? 'Adicionar foto' : 'Trocar foto'">Adicionar foto</h2>
+      <form th:action="@{/receitas/{id}/foto(id=${receita.id})}" method="post" enctype="multipart/form-data">
+        <div class="mc-campo">
+          <label for="arquivo">Arquivo da foto</label>
+          <input class="mc-input" type="file" id="arquivo" name="arquivo" accept="image/jpeg,image/png" required
+                 aria-describedby="arquivo-ajuda">
+          <span class="mc-campo-ajuda" id="arquivo-ajuda"
+                th:text="${'JPEG ou PNG, com até ' + fotoTamanhoMaximoMb + ' MB. A receita tem uma foto só: enviar outra substitui a atual.'}">JPEG ou PNG, com até 5 MB.</span>
+        </div>
+        <button type="submit" class="mc-botao mc-botao-secundario">Enviar foto</button>
+      </form>
+
+      <th:block th:if="${fotoVersao != null}">
+        <button type="button" class="mc-botao mc-botao-perigo-contorno" popovertarget="confirmar-remocao-da-foto">Remover foto</button>
+
+        <div id="confirmar-remocao-da-foto" popover class="mc-dialogo" role="dialog"
+             aria-labelledby="confirmar-remocao-da-foto-titulo">
+          <h2 id="confirmar-remocao-da-foto-titulo">Remover a foto?</h2>
+          <p>A foto será apagada. A receita continua publicada.</p>
+          <form class="mc-dialogo-acoes" th:action="@{/receitas/{id}/foto/remover(id=${receita.id})}" method="post">
+            <button type="button" class="mc-botao mc-botao-secundario" popovertarget="confirmar-remocao-da-foto"
+                    popovertargetaction="hide" autofocus>Cancelar</button>
+            <button type="submit" class="mc-botao mc-botao-perigo">Sim, remover</button>
+          </form>
+        </div>
+      </th:block>
+    </section>
+
+    <!-- Ações do autor. Esconder os botões é só conforto visual: quem impede
+         outra pessoa de editar ou excluir é o ReceitaService. -->
+    <footer class="mc-receita-acoes" th:if="${receita.doAutor or receita.paraModerador}">
+      <a class="mc-botao mc-botao-secundario" th:if="${receita.doAutor}"
+         th:href="@{/receitas/{id}/editar(id=${receita.id})}">Editar</a>
+
+      <!--
+        Confirmação no meio da tela, sem JavaScript, com a "Popover API" do HTML:
+        - o atributo popover faz a caixa nascer escondida;
+        - popovertarget, no botão, diz qual caixa ele abre (pelo id);
+        - popovertargetaction="hide", no Cancelar, fecha a caixa.
+        A caixa também fecha com a tecla Esc ou com um clique fora dela. O
+        navegador a coloca por cima de tudo e centralizada; o CSS (.mc-dialogo)
+        cuida da aparência e do fundo escurecido.
+        autofocus no Cancelar: ao abrir, o foco vai para a opção segura.
+      -->
+      <th:block th:if="${receita.doAutor}">
+        <button type="button" class="mc-botao mc-botao-perigo-contorno" popovertarget="confirmar-exclusao">Excluir receita</button>
+
+        <div id="confirmar-exclusao" popover class="mc-dialogo" role="dialog" aria-labelledby="confirmar-exclusao-titulo">
+          <h2 id="confirmar-exclusao-titulo">Excluir esta receita?</h2>
+          <p>A receita será apagada e não poderá ser recuperada.</p>
+          <form class="mc-dialogo-acoes" th:action="@{/receitas/{id}/excluir(id=${receita.id})}" method="post">
+            <button type="button" class="mc-botao mc-botao-secundario" popovertarget="confirmar-exclusao"
+                    popovertargetaction="hide" autofocus>Cancelar</button>
+            <button type="submit" class="mc-botao mc-botao-perigo">Sim, excluir</button>
+          </form>
+        </div>
+      </th:block>
+
+      <form th:if="${receita.paraModerador}" th:action="@{/admin/receitas/{id}/situacao(id=${receita.id})}" method="post">
+        <input type="hidden" name="situacao" th:value="${receita.oculta} ? 'PUBLICADA' : 'OCULTA'">
+        <button type="submit" class="mc-botao mc-botao-secundario"
+                th:text="${receita.oculta} ? 'Reexibir (moderação)' : 'Ocultar (moderação)'">Ocultar (moderação)</button>
+      </form>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

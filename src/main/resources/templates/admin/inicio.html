@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Administração · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('admin')}"></header>
+
+<main class="mc-principal">
+  <div class="mc-cabecalho-pagina">
+    <h1>Administração</h1>
+  </div>
+  <p class="mc-texto-sec mc-intro">Cadastros de referência usados pelas receitas. Um registro nunca é apagado: quando não deve mais ser usado, ele é inativado.</p>
+
+  <ul class="mc-lista-cartoes">
+    <li><a class="mc-cartao" th:href="@{/admin/categorias}"><strong>Categorias</strong><span class="mc-texto-sec">A categoria principal de cada receita.</span></a></li>
+    <li><a class="mc-cartao" th:href="@{/admin/caracteristicas}"><strong>Características alimentares</strong><span class="mc-texto-sec">Vegana, sem glúten, sem lactose...</span></a></li>
+    <li><a class="mc-cartao" th:href="@{/admin/ocasioes}"><strong>Ocasiões</strong><span class="mc-texto-sec">Almoço, jantar, lanche...</span></a></li>
+    <li><a class="mc-cartao" th:href="@{/admin/ingredientes}"><strong>Ingredientes</strong><span class="mc-texto-sec">O catálogo de onde as receitas escolhem os ingredientes.</span></a></li>
+    <li><a class="mc-cartao" th:href="@{/admin/unidades}"><strong>Unidades de medida</strong><span class="mc-texto-sec">Grama, xícara, colher de sopa...</span></a></li>
+    <li><a class="mc-cartao" th:href="@{/admin/receitas}"><strong>Receitas</strong><span class="mc-texto-sec">Moderação: ocultar e reexibir receitas.</span></a></li>
+  </ul>
+</main>
+</body>
+</html>

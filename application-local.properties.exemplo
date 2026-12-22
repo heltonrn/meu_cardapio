@@ -1,0 +1,27 @@
+# =====================================================================
+# Exemplo de configuracao particular
+# =====================================================================
+# 1. Copie este arquivo para application-local.properties (mesma pasta).
+# 2. Troque os valores abaixo pelos seus.
+#
+# O arquivo application-local.properties esta no .gitignore: fica so na
+# sua maquina e nunca e enviado ao GitHub.
+
+# --- Banco de dados (PostgreSQL) ---
+spring.datasource.username=seu_usuario
+spring.datasource.password=sua_senha
+
+# --- Administrador inicial ---
+# Criado quando a aplicacao sobe, somente se ainda nao existir nenhum
+# administrador. A senha deve ter de 8 a 72 caracteres. Depois que o
+# administrador existir, estas tres linhas podem ser apagadas.
+meu-cardapio.admin-inicial.nome=Seu Nome
+meu-cardapio.admin-inicial.email=voce@exemplo.com
+meu-cardapio.admin-inicial.senha=troque-esta-senha
+
+# --- Dados de demonstracao (opcional) ---
+# Tire o "#" da linha abaixo para a aplicacao criar, ao subir, quatro
+# usuarios ficticios com receitas. Todos entram com esta senha (8 a 72
+# caracteres). Os e-mails sao mariana@exemplo.com, rafael@exemplo.com,
+# joana@exemplo.com e lucas@exemplo.com. Nao use em producao.
+#meu-cardapio.demonstracao.senha=troque-esta-senha

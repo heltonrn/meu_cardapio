@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Página de erro padrão. O Spring Boot usa este arquivo (pelo nome "error")
+  sempre que uma requisição termina em erro: 404, 409, 500 etc.
+
+  De propósito, a tela mostra só o número do erro e um texto genérico. Nunca
+  exiba aqui a mensagem da exceção nem o rastro do erro (stack trace): eles
+  revelam detalhes internos do sistema.
+-->
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Algo deu errado · Meu Cardápio</title>
+</head>
+<body class="mc">
+<main class="mc-centro">
+  <div class="mc-centro-caixa">
+    <div class="mc-cartao">
+      <span class="mc-erro-codigo" th:text="'Erro ' + ${status}">Erro 500</span>
+      <!-- th:switch escolhe um bloco conforme o valor; th:case="*" é o "senão". -->
+      <th:block th:switch="${status}">
+        <th:block th:case="404">
+          <h1>Não encontramos essa página</h1>
+          <p class="mc-subtitulo mc-texto-sec">O endereço pode estar incorreto, ou o conteúdo não existe mais.</p>
+        </th:block>
+        <th:block th:case="403">
+          <h1>Você não tem acesso a esta página</h1>
+          <p class="mc-subtitulo mc-texto-sec">Esta área ou esta ação não está disponível para a sua conta.</p>
+        </th:block>
+        <th:block th:case="413">
+          <h1>O arquivo é grande demais</h1>
+          <p class="mc-subtitulo mc-texto-sec">Reduza o tamanho do arquivo e envie de novo.</p>
+        </th:block>
+        <th:block th:case="*">
+          <h1>Algo não saiu como esperado</h1>
+          <p class="mc-subtitulo mc-texto-sec">Não conseguimos concluir essa ação agora. Tente de novo em instantes.</p>
+        </th:block>
+      </th:block>
+      <a class="mc-botao" th:href="@{/}">Voltar para o início</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

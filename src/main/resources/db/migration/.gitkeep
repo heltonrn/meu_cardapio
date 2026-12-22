@@ -1,0 +1,3 @@
+# As migracoes do Flyway ficam nesta pasta (V1__descricao.sql, V2__...).
+# Este arquivo existe so para o Git guardar a pasta enquanto ela esta vazia;
+# pode ser apagado quando a primeira migracao for criada.

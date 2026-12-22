@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Feed · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('feed')}"></header>
+
+<main class="mc-principal">
+  <section class="mc-feed-intro">
+    <p class="mc-sobretitulo">Um lugar para compartilhar sabores</p>
+    <h1>Inspiração boa tem gosto de casa.</h1>
+    <p class="mc-texto-sec">Descubra o que a comunidade está preparando.</p>
+  </section>
+
+  <!-- Cada categoria é um link para o Explorar já filtrado por ela. -->
+  <nav class="mc-cartao mc-feed-categorias" aria-label="Categorias" th:unless="${#lists.isEmpty(categorias)}">
+    <div class="mc-feed-categorias-topo">
+      <strong>O que você está com vontade de preparar?</strong>
+      <a th:href="@{/explorar}">Explorar todas →</a>
+    </div>
+    <div class="mc-chips">
+      <a class="mc-chip" th:each="categoria : ${categorias}" th:href="@{/explorar(categoriaId=${categoria.id})}"
+         th:text="${categoria.icone != null ? categoria.icone + ' ' + categoria.nome : categoria.nome}">🍝 Massas</a>
+    </div>
+  </nav>
+
+  <div class="mc-feed">
+    <h2 class="mc-feed-titulo">Novidades da comunidade</h2>
+    <div th:replace="~{fragments/alertas :: mensagem}"></div>
+
+    <section class="mc-cartao mc-vazio" th:if="${pagina.empty}">
+      <h2>Ainda não há receitas por aqui</h2>
+      <p class="mc-texto-sec">Seja a primeira pessoa a compartilhar: <a th:href="@{/receitas/nova}">publique uma receita</a>.</p>
+    </section>
+
+    <!-- O th:each fica em um th:block por fora: se estivesse na mesma tag do
+         th:replace, o Thymeleaf faria a troca antes de começar a repetição. -->
+    <th:block th:each="cartao : ${pagina.content}">
+      <article th:replace="~{fragments/cartao-receita :: cartao(${cartao}, 'feed')}"></article>
+    </th:block>
+
+    <div class="mc-lista-rodape" th:unless="${pagina.empty}">
+      <span th:text="${pagina.totalElements + (pagina.totalElements == 1 ? ' receita' : ' receitas')}">19 receitas</span>
+      <form class="mc-paginacao" method="get" th:action="@{/}" th:if="${pagina.totalPages > 1}" aria-label="Paginação">
+        <th:block th:replace="~{fragments/paginacao :: controles(${pagina})}"></th:block>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Menu da área administrativa.
+
+  Uso, no começo do <main>:
+      <nav th:replace="~{fragments/admin :: menu('ingredientes')}"></nav>
+
+  O parâmetro diz qual cadastro está aberto (use '' na página inicial).
+-->
+<nav class="mc-subnav" aria-label="Cadastros da administração" th:fragment="menu(ativo)">
+  <a th:href="@{/admin/categorias}" th:attr="aria-current=${ativo == 'categorias'} ? 'page'">Categorias</a>
+  <a th:href="@{/admin/caracteristicas}" th:attr="aria-current=${ativo == 'caracteristicas'} ? 'page'">Características</a>
+  <a th:href="@{/admin/ocasioes}" th:attr="aria-current=${ativo == 'ocasioes'} ? 'page'">Ocasiões</a>
+  <a th:href="@{/admin/ingredientes}" th:attr="aria-current=${ativo == 'ingredientes'} ? 'page'">Ingredientes</a>
+  <a th:href="@{/admin/unidades}" th:attr="aria-current=${ativo == 'unidades'} ? 'page'">Unidades de medida</a>
+  <a th:href="@{/admin/receitas}" th:attr="aria-current=${ativo == 'receitas'} ? 'page'">Receitas</a>
+</nav>
+
+</body>
+</html>

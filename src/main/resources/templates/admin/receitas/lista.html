@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Receitas · Administração · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('admin')}"></header>
+
+<main class="mc-principal">
+  <nav th:replace="~{fragments/admin :: menu('receitas')}"></nav>
+
+  <div class="mc-cabecalho-pagina">
+    <h1>Receitas</h1>
+  </div>
+  <p class="mc-texto-sec mc-intro">Moderação: uma receita oculta deixa de aparecer para os outros usuários, mas não é apagada. O autor continua vendo a receita, com o aviso de que ela foi ocultada.</p>
+
+  <div th:replace="~{fragments/alertas :: mensagem}"></div>
+
+  <div class="mc-cartao mc-vazio" th:if="${pagina.empty}">
+    <h2>Nada por aqui</h2>
+    <p class="mc-texto-sec">Ainda não há receitas publicadas.</p>
+  </div>
+
+  <div class="mc-tabela-rolagem" th:unless="${pagina.empty}">
+    <table class="mc-tabela">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Receita</th>
+          <th scope="col">Autor</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Publicada em</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="item : ${pagina.content}">
+          <td class="mc-coluna-id" th:text="${item.id}">1</td>
+          <td><a th:href="@{/receitas/{id}(id=${item.id})}" th:text="${item.titulo}">Macarrão cremoso</a></td>
+          <td th:text="${item.autor}">Maria Alves</td>
+          <td th:text="${item.categoria}">Massas</td>
+          <td th:text="${#temporals.format(item.publicadaEm, 'dd/MM/yyyy HH:mm')}">22/12/2026 12:00</td>
+          <td>
+            <span class="mc-situacao" th:classappend="${item.oculta} ? 'mc-situacao-inativo' : 'mc-situacao-ativo'"
+                  th:text="${item.oculta} ? 'Oculta' : 'Publicada'">Publicada</span>
+          </td>
+          <td>
+            <form th:action="@{/admin/receitas/{id}/situacao(id=${item.id})}" method="post">
+              <input type="hidden" name="situacao" th:value="${item.oculta} ? 'PUBLICADA' : 'OCULTA'">
+              <button type="submit" class="mc-botao-link" th:text="${item.oculta} ? 'Reexibir' : 'Ocultar'"
+                      th:attr="aria-label=${(item.oculta ? 'Reexibir ' : 'Ocultar ') + item.titulo}">Ocultar</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mc-lista-rodape" th:unless="${pagina.empty}">
+    <span th:text="${pagina.totalElements + (pagina.totalElements == 1 ? ' receita' : ' receitas')}">3 receitas</span>
+    <form class="mc-paginacao" method="get" th:action="@{/admin/receitas}" th:if="${pagina.totalPages > 1}" aria-label="Paginação">
+      <th:block th:replace="~{fragments/paginacao :: controles(${pagina})}"></th:block>
+    </form>
+  </div>
+</main>
+</body>
+</html>

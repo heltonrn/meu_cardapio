@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title th:text="|${tituloPagina} · Administração · Meu Cardápio|">Categorias · Administração · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('admin')}"></header>
+
+<main class="mc-principal">
+  <nav th:replace="~{fragments/admin :: menu('categorias')}"></nav>
+
+  <div class="mc-cartao mc-formulario">
+    <h1 th:text="${tituloPagina}">Nova categoria</h1>
+
+    <!-- "acao" vem do controller: /admin/categorias (novo) ou /admin/categorias/ID (edição). -->
+    <form th:action="@{${acao}}" th:object="${formulario}" method="post" novalidate>
+      <div th:replace="~{fragments/alertas :: erros}"></div>
+
+      <!-- Os campos ficam lado a lado e descem para a linha de baixo quando a
+           tela é estreita. A largura de cada um vem da classe: mc-campo-crescer
+           (ocupa o espaço que sobrar), mc-campo-largo e mc-campo-pequeno. -->
+      <div class="mc-linha-campos">
+      <!-- O ID só aparece na edição (no cadastro ele ainda não existe). É gerado
+           pelo banco e não pode ser alterado: o campo é somente leitura e nem
+           tem o atributo "name", então não é enviado com o formulário. -->
+      <div class="mc-campo mc-campo-pequeno" th:if="${idRegistro != null}">
+        <label for="idRegistro">ID</label>
+        <input class="mc-input" type="text" id="idRegistro" th:value="${idRegistro}" readonly
+               aria-describedby="idRegistro-ajuda">
+        <span class="mc-campo-ajuda" id="idRegistro-ajuda">Gerado pelo sistema.</span>
+      </div>
+
+      <div class="mc-campo mc-campo-crescer">
+        <label for="nome">Nome</label>
+        <input class="mc-input" type="text" maxlength="60" required th:field="*{nome}"
+               th:classappend="${#fields.hasErrors('nome')} ? 'mc-input-erro'">
+        <span class="mc-campo-erro" th:errors="*{nome}">Erro</span>
+      </div>
+
+      <div class="mc-campo mc-campo-pequeno">
+        <label for="icone">Ícone (emoji)</label>
+        <input class="mc-input" type="text" maxlength="16" th:field="*{icone}" aria-describedby="icone-ajuda"
+               th:classappend="${#fields.hasErrors('icone')} ? 'mc-input-erro'">
+        <span class="mc-campo-ajuda" id="icone-ajuda">Opcional. Um emoji, como 🍝.</span>
+        <span class="mc-campo-erro" th:errors="*{icone}">Erro</span>
+      </div>
+      </div>
+
+      <div class="mc-formulario-acoes">
+        <button type="submit" class="mc-botao">Salvar</button>
+        <a class="mc-botao mc-botao-secundario" th:href="@{/admin/categorias}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

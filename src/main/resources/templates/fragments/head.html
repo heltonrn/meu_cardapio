@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--
+  Fragmento de <head> padrão do Meu Cardápio.
+
+  Uso em qualquer tela:
+    <head th:replace="~{fragments/head :: head(~{::title}, ~{::link})}">
+      <title>Receitas · Meu Cardápio</title>
+      <link rel="stylesheet" th:href="@{/css/receitas.css}">   (opcional: CSS só desta tela)
+    </head>
+
+  Sem CSS específico:
+    <head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+
+  O <body> da tela deve ter class="mc" para ativar o estilo base.
+-->
+<head th:fragment="head(titulo, extras)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#287477">
+  <title th:replace="${titulo}">Meu Cardápio</title>
+
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/meu-cardapio-icone.svg}">
+  <link rel="stylesheet" th:href="@{/css/meu-cardapio.css}">
+
+  <th:block th:replace="${extras}"></th:block>
+</head>
+</html>

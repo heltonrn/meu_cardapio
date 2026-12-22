@@ -1,0 +1,750 @@
+/* ==========================================================================
+   Meu Cardápio — folha de estilo base
+   --------------------------------------------------------------------------
+   Convenções:
+   - Cores, fontes e medidas ficam em VARIÁVEIS (seção 1). Nas telas, use
+     sempre var(--nome); nunca escreva uma cor solta. Para mudar a identidade
+     visual do sistema inteiro, basta alterar a seção 1.
+   - Toda classe começa com "mc-" (de Meu Cardápio), para não se confundir
+     com classes de outras bibliotecas.
+   - Não há etapa de build: este arquivo é servido como está.
+   - As fontes são as do próprio sistema operacional (nada é baixado de
+     terceiros).
+   - Tamanhos em rem: respeitam o tamanho de fonte que a pessoa configurou
+     no navegador.
+   ========================================================================== */
+
+/* ---------- 1. Variáveis ---------- */
+:root {
+  /* Marca */
+  --cor-primaria: #287477;
+  --cor-primaria-escura: #1d5c60;
+  --cor-primaria-suave: #e5f0ed;
+  --cor-destaque: #8a5d1f;
+  --cor-destaque-suave: #f5eedf;
+
+  /* Base */
+  --cor-texto: #273635;
+  --cor-texto-sec: #56635f;
+  --cor-fundo: #f4f7f5;
+  --cor-superficie: #ffffff;
+  --cor-borda: #e3ebe8;
+  --cor-borda-campo: #7a8c87;
+  --cor-foco: rgba(40, 116, 119, .28);
+
+  /* Estados (mensagens ao usuário) */
+  --cor-sucesso-texto: #0b5545;  --cor-sucesso-fundo: #e3f1ec;
+  --cor-perigo-texto:  #8a2e08;  --cor-perigo-fundo:  #fbe7dc;
+  --cor-aviso-texto:   #6b4a12;  --cor-aviso-fundo:   #f7ecd9;
+
+  /* Tipografia */
+  --fonte-titulo: Georgia, 'Times New Roman', serif;
+  --fonte-texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Forma e espaço */
+  --raio: 10px;
+  --raio-cartao: 16px;
+  --sombra-cartao: 0 5px 18px rgba(35, 75, 72, .06);
+  --largura-pagina: 1120px;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body.mc {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.mc h1, .mc h2, .mc h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+}
+.mc h1 { font-size: 2rem; letter-spacing: -.02em; }
+.mc h2 { font-size: 1.4rem; }
+
+.mc a { color: var(--cor-primaria-escura); }
+.mc p { margin: 0; }
+
+/* Foco visível para quem navega pelo teclado */
+.mc a:focus-visible,
+.mc button:focus-visible,
+.mc input:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.mc-texto-sec { color: var(--cor-texto-sec); }
+
+/* ---------- 3. Marca ---------- */
+.mc-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc-marca img { width: 2.4rem; height: 2.4rem; }
+.mc-marca-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  color: var(--cor-texto);
+}
+.mc-marca-nome b { color: var(--cor-primaria); font-weight: 700; }
+
+/* ---------- 4. Barra superior ---------- */
+.mc-topbar {
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.mc-topbar-interna {
+  max-width: var(--largura-pagina);
+  margin: 0 auto;
+  padding: .8rem 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.2rem;
+}
+/* A marca, o menu e os botões nunca encolhem nem quebram o texto em duas
+   linhas. Quem cede espaço quando a janela aperta é a busca e o nome do
+   usuário (mais abaixo). Assim a barra fica sempre em uma linha só. */
+.mc-topbar .mc-marca,
+.mc-topbar .mc-botao,
+.mc-topbar .mc-avatar { flex: none; white-space: nowrap; }
+.mc-nav { display: flex; gap: 1.2rem; flex: none; }
+.mc-nav a {
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--cor-texto-sec);
+  padding: .4rem 0;
+  border-bottom: 3px solid transparent;
+}
+.mc-nav a[aria-current="page"] {
+  color: var(--cor-primaria-escura);
+  border-bottom-color: var(--cor-primaria);
+}
+.mc-topbar-conta {
+  margin-left: auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .9rem;
+}
+/* Nome comprido é cortado com reticências, em vez de empurrar os botões. */
+.mc-topbar-nome {
+  min-width: 0;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mc-topbar-conta form { margin: 0; }
+.mc-avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria-escura);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+/* ---------- 5. Área principal ---------- */
+.mc-principal {
+  max-width: var(--largura-pagina);
+  margin: 0 auto;
+  padding: 2.2rem 1.6rem 4rem;
+}
+
+/* ---------- 6. Cartão ---------- */
+.mc-cartao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--sombra-cartao);
+  padding: 2rem;
+}
+
+/* ---------- 7. Formulário ---------- */
+.mc-campo { display: grid; gap: .35rem; margin-bottom: 1.1rem; }
+.mc-campo label { font-size: .9rem; font-weight: 600; }
+.mc-input {
+  width: 100%;
+  font: inherit;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio);
+  padding: .7rem .85rem;
+}
+.mc-input:focus { border-color: var(--cor-primaria); }
+/* Campo somente leitura: fundo acinzentado, para ficar claro que não se edita. */
+.mc-input[readonly] { background: var(--cor-fundo); color: var(--cor-texto-sec); }
+
+/* Campo com erro: além da borda, a mensagem aparece em texto logo abaixo. */
+.mc-input-erro { border-color: var(--cor-perigo-texto); border-width: 2px; }
+.mc-campo-erro { font-size: .85rem; font-weight: 600; color: var(--cor-perigo-texto); }
+.mc-campo-ajuda { font-size: .85rem; color: var(--cor-texto-sec); }
+
+/* <fieldset> sem a moldura padrão do navegador */
+.mc-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.mc-fieldset:disabled .mc-input { background: var(--cor-fundo); }
+.mc-fieldset:disabled .mc-botao { opacity: .55; cursor: not-allowed; }
+
+.mc-rodape-cartao { margin-top: 1.4rem; font-size: .95rem; line-height: 1.9; text-align: center; }
+
+/* ---------- 8. Botões ---------- */
+.mc-botao {
+  display: inline-block;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  padding: .7rem 1.2rem;
+  background: var(--cor-primaria);
+  color: #fff;
+}
+.mc a.mc-botao { color: #fff; }
+.mc-botao:hover { background: var(--cor-primaria-escura); }
+.mc-botao-largo { width: 100%; }
+
+.mc-botao-secundario {
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda-campo);
+  color: var(--cor-primaria-escura);
+  font-weight: 600;
+  padding: .45rem .9rem;
+}
+.mc-botao-secundario:hover { background: var(--cor-primaria-suave); }
+/* Quando o botão secundário é um link (<a>), a regra ".mc a.mc-botao" acima
+   deixaria o texto branco sobre fundo branco. Esta regra, mais específica,
+   devolve a cor certa. */
+.mc a.mc-botao-secundario,
+.mc a.mc-botao-secundario:hover { color: var(--cor-primaria-escura); }
+
+/* ---------- 9. Alertas ----------
+   O estado não depende só da cor: cada alerta começa com uma palavra em
+   negrito ("Erro:", "Pronto:") e usa role="alert" ou role="status". */
+.mc-alerta {
+  border-radius: var(--raio);
+  border: 1px solid transparent;
+  padding: .8rem 1rem;
+  margin-bottom: 1.2rem;
+  font-size: .95rem;
+}
+.mc-alerta-sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+  border-color: #bcdcd0;
+}
+.mc-alerta-aviso {
+  background: var(--cor-aviso-fundo);
+  color: var(--cor-aviso-texto);
+  border-color: #e6d2ab;
+}
+.mc-alerta-perigo {
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo-texto);
+  border-color: #f0c4ad;
+}
+.mc-alerta-lista { margin: .4rem 0 0; padding-left: 1.2rem; }
+
+/* ---------- 10. Tela centralizada (login e página de erro) ---------- */
+.mc-centro {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+.mc-centro-caixa { width: 100%; max-width: 26rem; }
+.mc-centro-caixa .mc-marca { margin-bottom: 1.6rem; }
+.mc-centro-caixa h1 { font-size: 1.6rem; margin-bottom: .4rem; }
+.mc-centro-caixa .mc-subtitulo { margin-bottom: 1.6rem; }
+
+.mc-erro-codigo {
+  display: block;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--cor-perigo-texto);
+  margin-bottom: .6rem;
+}
+
+/* ---------- 11. Estado vazio (lista sem itens, tela em construção) ---------- */
+.mc-vazio { text-align: center; padding: 3rem 1.5rem; }
+.mc-vazio h2 { margin-bottom: .6rem; }
+
+/* ---------- 12. Área administrativa: menu, listas e formulários ---------- */
+.mc-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: 1.6rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+.mc-subnav a {
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--cor-texto-sec);
+  padding: .4rem .8rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.mc-subnav a:hover { background: var(--cor-superficie); border-color: var(--cor-borda); }
+.mc-subnav a[aria-current="page"] {
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria-escura);
+  border-color: #c8dfd9;
+}
+
+.mc-cabecalho-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.mc-intro { margin-bottom: 1.6rem; max-width: 46rem; }
+
+.mc-busca {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-bottom: 1.2rem;
+}
+.mc-busca label { width: 100%; font-size: .9rem; font-weight: 600; }
+.mc-busca .mc-input { flex: 1 1 14rem; max-width: 24rem; }
+.mc-busca .mc-botao-secundario { padding: .7rem 1rem; }
+
+/* Em tela estreita a tabela rola para o lado, sem quebrar a página. */
+.mc-tabela-rolagem {
+  overflow-x: auto;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+}
+.mc-tabela { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.mc-tabela th, .mc-tabela td {
+  text-align: left;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+.mc-tabela th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-sec); background: var(--cor-fundo); }
+.mc-tabela tbody tr:last-child td { border-bottom: 0; }
+/* Coluna do ID: estreita e com números alinhados. */
+.mc-coluna-id { width: 5rem; color: var(--cor-texto-sec); font-variant-numeric: tabular-nums; }
+
+.mc-situacao {
+  display: inline-block;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+}
+.mc-situacao-ativo { background: var(--cor-sucesso-fundo); color: var(--cor-sucesso-texto); }
+.mc-situacao-inativo { background: var(--cor-borda); color: var(--cor-texto); }
+
+.mc-acoes { display: flex; align-items: center; gap: 1rem; }
+.mc-acoes form { margin: 0; }
+/* Botão com aparência de link, para ações enviadas por POST. */
+.mc-botao-link {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--cor-primaria-escura);
+  text-decoration: underline;
+}
+
+/* Rodapé da lista: total à esquerda, paginação à direita. */
+.mc-lista-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem 1.2rem;
+  margin-top: 1rem;
+  font-size: .95rem;
+  color: var(--cor-texto-sec);
+}
+.mc-paginacao { display: flex; align-items: center; gap: 1rem; margin: 0; }
+.mc-botao:disabled { opacity: .5; cursor: not-allowed; }
+.mc-botao-secundario:disabled:hover { background: var(--cor-superficie); }
+
+/* Campos lado a lado; quebram de linha sozinhos em tela estreita. */
+.mc-linha-campos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1.2rem; }
+.mc-campo-crescer { flex: 1 1 18rem; max-width: 40rem; }
+.mc-campo-largo { flex: 2 1 22rem; }
+.mc-campo-pequeno { flex: 0 1 10rem; }
+.mc-formulario h1 { font-size: 1.6rem; margin-bottom: 1.4rem; }
+.mc-formulario-acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
+.mc-formulario-acoes .mc-botao-secundario { padding: .7rem 1.2rem; }
+
+.mc-lista-cartoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.mc-lista-cartoes a.mc-cartao {
+  display: grid;
+  gap: .3rem;
+  height: 100%;
+  padding: 1.3rem 1.4rem;
+  text-decoration: none;
+  color: var(--cor-texto);
+}
+.mc-lista-cartoes a.mc-cartao:hover { border-color: var(--cor-primaria); }
+.mc-lista-cartoes strong { font-family: var(--fonte-titulo); font-size: 1.15rem; font-weight: 500; }
+.mc-lista-cartoes span { font-size: .9rem; }
+
+/* ---------- 13. Receita: formulário e página de detalhe ---------- */
+.mc-botao-compacto { padding: .45rem .9rem; font-size: .9rem; }
+.mc-botao-perigo { background: var(--cor-perigo-texto); }
+.mc-botao-perigo:hover { background: #6d2305; }
+
+textarea.mc-input { resize: vertical; min-height: 3.2rem; line-height: 1.5; }
+select.mc-input { appearance: auto; }
+
+/* Grupo de campos (<fieldset>) com título (<legend>). */
+.mc-grupo { border: 0; border-top: 1px solid var(--cor-borda); margin: 1.6rem 0 0; padding: 1.2rem 0 0; min-width: 0; }
+.mc-grupo legend { font-family: var(--fonte-titulo); font-size: 1.2rem; padding: 0 .8rem 0 0; }
+.mc-grupo > .mc-campo-ajuda { display: block; margin-bottom: .9rem; }
+
+/* Caixas de seleção em forma de "pílula". */
+.mc-opcoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .4rem; }
+.mc-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .4rem .8rem;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  cursor: pointer;
+  font-size: .95rem;
+}
+.mc-opcao input { width: 1.05rem; height: 1.05rem; accent-color: var(--cor-primaria); }
+/* :has() pinta a pílula inteira quando a caixa de dentro está marcada. */
+.mc-opcao:has(input:checked) { background: var(--cor-primaria-suave); border-color: var(--cor-primaria); }
+
+/* Uma linha da lista de ingredientes. */
+.mc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 .8rem;
+  padding-bottom: .2rem;
+  margin-bottom: .6rem;
+  border-bottom: 1px dashed var(--cor-borda);
+}
+.mc-item .mc-campo { margin-bottom: .6rem; }
+.mc-item .mc-campo > span:first-child { font-size: .8rem; font-weight: 600; color: var(--cor-texto-sec); }
+.mc-campo-mini { flex: 0 1 7rem; }
+
+.mc-receita header h1 { margin: .7rem 0 .4rem; }
+.mc-receita h2 { margin: 1.8rem 0 .8rem; }
+.mc-receita-descricao { margin-top: 1.2rem; font-size: 1.05rem; }
+/* height: auto mantém a proporção; object-fit corta o excesso quando a foto é muito alta. */
+.mc-receita-foto {
+  display: block;
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+  max-height: 30rem;
+  object-fit: cover;
+  margin-top: 1.2rem;
+  border-radius: var(--raio-cartao);
+  background: var(--cor-fundo);
+}
+.mc-foto-envio { max-width: 34rem; }
+.mc-foto-envio .mc-botao-secundario { padding: .7rem 1.2rem; }
+.mc-foto-envio .mc-botao-perigo-contorno { margin-left: .6rem; }
+/* "> form" pega só o formulário de envio, e não o da caixa de confirmação. */
+.mc-foto-envio > form { display: inline; }
+
+/* Campo de arquivo. O botão "Escolher arquivo" é desenhado pelo navegador;
+   ::file-selector-button permite dar a ele a aparência dos outros botões. */
+input[type="file"].mc-input {
+  padding: .45rem;
+  border-style: dashed;
+  background: var(--cor-fundo);
+  cursor: pointer;
+}
+input[type="file"].mc-input::file-selector-button {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  margin-right: .9rem;
+  padding: .45rem .9rem;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-primaria-escura);
+  cursor: pointer;
+}
+input[type="file"].mc-input::file-selector-button:hover { background: var(--cor-primaria-suave); }
+.mc-receita-preparo { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 46rem; }
+.mc-lista-ingredientes { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+
+.mc-fatos { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; margin: 1.4rem 0 0; padding: 1rem 0; border-block: 1px solid var(--cor-borda); }
+.mc-fatos dt { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-sec); }
+.mc-fatos dd { margin: 0; font-weight: 600; }
+
+.mc-etiquetas { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; padding: 0; }
+.mc-etiqueta {
+  display: inline-block;
+  font-size: .85rem;
+  padding: .25rem .7rem;
+  border-radius: 999px;
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque);
+}
+.mc-etiqueta-categoria { background: var(--cor-primaria-suave); color: var(--cor-primaria-escura); font-weight: 700; }
+
+.mc-receita-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .8rem 1rem;
+  margin-top: 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--cor-borda);
+}
+.mc-receita-acoes form { margin: 0; }
+.mc-receita-acoes .mc-botao-secundario { padding: .7rem 1.2rem; }
+
+/* Botão de ação perigosa em versão discreta: só o contorno. O botão cheio
+   (.mc-botao-perigo) fica para a confirmação final. */
+.mc-botao-perigo-contorno {
+  background: var(--cor-superficie);
+  border-color: var(--cor-perigo-texto);
+  color: var(--cor-perigo-texto);
+  font-weight: 600;
+}
+.mc-botao-perigo-contorno:hover { background: var(--cor-perigo-fundo); }
+
+/* Caixa de confirmação (elemento com o atributo popover). O navegador já a
+   mostra por cima da página e centralizada; aqui fica só a aparência.
+   ::backdrop é a camada que cobre o resto da tela enquanto a caixa está aberta. */
+.mc-dialogo {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.6rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 20px 50px rgba(39, 54, 53, .25);
+}
+.mc-dialogo::backdrop { background: rgba(39, 54, 53, .55); }
+.mc .mc-dialogo h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+.mc-dialogo p { margin-bottom: 1.4rem; color: var(--cor-texto-sec); }
+.mc-dialogo-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .7rem; margin: 0; }
+.mc-dialogo-acoes .mc-botao-secundario { padding: .7rem 1.2rem; }
+
+/* ---------- 14. Comunidade: feed, Explorar e página do autor ---------- */
+/* Texto que só o leitor de tela "vê" (fica fora da área visível). */
+.mc-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A busca tem 15rem quando há espaço e encolhe até 8rem quando não há. */
+.mc-topbar-busca { flex: 0 1 15rem; min-width: 8rem; margin: 0; }
+.mc-topbar-busca .mc-input { padding: .45rem .8rem; font-size: .9rem; background: var(--cor-fundo); }
+
+.mc-sobretitulo {
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--cor-destaque);
+}
+.mc-feed-intro { margin-bottom: 1.6rem; }
+.mc-feed-intro h1 { margin: .4rem 0; }
+
+.mc-feed-categorias { padding: 1.2rem 1.4rem; margin-bottom: 1.8rem; }
+.mc-feed-categorias-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-bottom: .9rem;
+}
+.mc-feed-categorias-topo strong { font-family: var(--fonte-titulo); font-size: 1.15rem; font-weight: 500; }
+.mc-feed-categorias-topo a { font-size: .9rem; font-weight: 700; }
+.mc-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mc a.mc-chip {
+  padding: .45rem .9rem;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: .9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc a.mc-chip:hover { background: var(--cor-primaria-suave); border-color: var(--cor-primaria); color: var(--cor-primaria-escura); }
+
+/* Os cartões das receitas ocupam a mesma largura dos cartões de cima
+   (categorias, filtros, autor): a largura toda da página. */
+.mc-feed-titulo { margin-bottom: 1rem; }
+.mc-resultado { margin: 1.6rem 0 1rem; font-weight: 600; color: var(--cor-texto-sec); }
+
+.mc-post {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--sombra-cartao);
+  margin-bottom: 1.4rem;
+  overflow: hidden;
+}
+.mc-post-topo { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.2rem .7rem; }
+.mc-post-autor { min-width: 0; display: grid; }
+.mc-post-autor a { font-weight: 700; font-size: .95rem; color: var(--cor-texto); text-decoration: none; }
+.mc-post-autor a:hover { text-decoration: underline; }
+.mc-post-autor small { font-size: .82rem; color: var(--cor-texto-sec); }
+/* Menu "···" do cartão. O position: relative faz a lista de opções, que é
+   absolute, abrir logo abaixo do botão, alinhada à direita. */
+.mc-menu { margin-left: auto; position: relative; }
+.mc-menu summary {
+  list-style: none;            /* tira a setinha padrão do <details> */
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cor-texto-sec);
+}
+.mc-menu summary::-webkit-details-marker { display: none; }
+.mc-menu summary:hover,
+.mc-menu[open] summary { background: var(--cor-primaria-suave); color: var(--cor-primaria-escura); }
+.mc-menu-lista {
+  position: absolute;
+  top: calc(100% + .3rem);
+  right: 0;
+  z-index: 10;
+  min-width: 10rem;
+  margin: 0;
+  padding: .35rem;
+  list-style: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+}
+/* As opções do menu podem ser links (Editar) ou botões (Excluir); as duas
+   formas têm a mesma aparência. */
+.mc .mc-menu-lista a,
+.mc-menu-lista button {
+  display: block;
+  width: 100%;
+  padding: .5rem .8rem;
+  border: 0;
+  border-radius: calc(var(--raio) - 2px);
+  background: none;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--cor-texto);
+  text-decoration: none;
+  cursor: pointer;
+}
+.mc .mc-menu-lista a:hover,
+.mc-menu-lista button:hover { background: var(--cor-primaria-suave); color: var(--cor-primaria-escura); }
+.mc-menu-lista .mc-menu-perigo,
+.mc-menu-lista .mc-menu-perigo:hover { color: var(--cor-perigo-texto); }
+.mc .mc-post-titulo { font-size: 1.45rem; margin: 0 1.2rem .8rem; }
+.mc-post-titulo a { color: var(--cor-texto); text-decoration: none; }
+.mc-post-titulo a:hover { color: var(--cor-primaria-escura); text-decoration: underline; }
+.mc-post-foto { display: block; background: var(--cor-fundo); }
+/* A foto aparece sempre inteira, sem cortes: ela diminui até caber na largura
+   do cartão e em no máximo 26rem de altura, mantendo a proporção, e nunca é
+   ampliada além do tamanho real (o que a deixaria borrada). Quando sobra
+   espaço dos lados, aparece o fundo do .mc-post-foto. */
+.mc-post-foto img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 26rem;
+  margin: 0 auto;
+}
+.mc-post-corpo { padding: 1rem 1.2rem 1.2rem; }
+.mc-post-descricao { margin-top: .8rem; color: var(--cor-texto-sec); }
+.mc-post-fatos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .7rem;
+  margin: .9rem 0 0;
+  padding: 0;
+  font-size: .9rem;
+  color: var(--cor-texto-sec);
+}
+/* O ponto entre os itens é desenhado pelo CSS, e não digitado no HTML. */
+.mc-post-fatos li + li::before { content: "·"; margin-right: .7rem; }
+
+.mc-filtros { padding: 1.4rem; }
+.mc-filtros .mc-formulario-acoes { margin-top: .6rem; }
+.mc-campo-medio { flex: 1 1 12rem; }
+.mc-legenda-pequena { font-size: .9rem; font-weight: 600; padding: 0; margin-bottom: .5rem; }
+
+.mc-autor { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.8rem; }
+.mc-autor h1 { font-size: 1.7rem; margin-bottom: .2rem; }
+.mc-avatar-grande { width: 4rem; height: 4rem; font-size: 1.3rem; flex: none; }
+
+/* ---------- 15. Telas pequenas ---------- */
+/* Janela estreita (tablet e celular): a barra superior passa a ter duas
+   linhas, de propósito. Em cima ficam a marca e a conta; embaixo, o menu e a
+   busca. O nome do usuário some, e o avatar com as iniciais continua. */
+@media (max-width: 1000px) {
+  .mc-topbar-interna { flex-wrap: wrap; }
+  .mc-topbar-nome { display: none; }
+  .mc-nav { order: 3; overflow-x: auto; flex: 0 1 auto; }
+  .mc-topbar-busca { order: 4; flex: 1 1 10rem; }
+}
+
+@media (max-width: 600px) {
+  .mc-post-foto img { max-height: 20rem; }
+  .mc h1 { font-size: 1.6rem; }
+  .mc-topbar-interna { padding: .8rem 1rem; }
+  .mc-principal { padding: 1.5rem 1rem 3rem; }
+  .mc-cartao { padding: 1.4rem; }
+}

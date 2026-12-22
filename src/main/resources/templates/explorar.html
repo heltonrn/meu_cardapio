@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title}, ~{})}">
+  <title>Explorar · Meu Cardápio</title>
+</head>
+<body class="mc">
+<header th:replace="~{fragments/topbar :: topbar('explorar')}"></header>
+
+<main class="mc-principal">
+  <div class="mc-cabecalho-pagina">
+    <h1>Explorar receitas</h1>
+  </div>
+
+  <!--
+    Formulário de busca por GET: os filtros vão para o endereço da página
+    (/explorar?texto=bolo&categoriaId=3), então a pesquisa pode ser recarregada,
+    guardada nos favoritos ou enviada a alguém.
+
+    Aqui os campos usam name e th:value/th:selected/th:checked "na mão", em vez
+    de th:field, para o endereço ficar limpo (o th:field acrescenta campos
+    ocultos de controle para as caixas de seleção).
+  -->
+  <form class="mc-cartao mc-filtros" th:action="@{/explorar}" method="get" role="search">
+    <div class="mc-linha-campos">
+      <div class="mc-campo mc-campo-crescer">
+        <label for="texto">O que você procura?</label>
+        <input class="mc-input" type="search" id="texto" name="texto" maxlength="100" th:value="${filtro.texto}"
+               placeholder="Ex.: bolo, macarrão, sopa">
+      </div>
+
+      <div class="mc-campo mc-campo-medio">
+        <label for="categoriaId">Categoria</label>
+        <select class="mc-input" id="categoriaId" name="categoriaId">
+          <option value="">Todas</option>
+          <option th:each="categoria : ${opcoes.categorias}" th:value="${categoria.id}"
+                  th:selected="${categoria.id == filtro.categoriaId}"
+                  th:text="${categoria.icone != null ? categoria.icone + ' ' + categoria.nome : categoria.nome}">Massas</option>
+        </select>
+      </div>
+
+      <div class="mc-campo mc-campo-medio">
+        <label for="ocasiaoId">Ocasião</label>
+        <select class="mc-input" id="ocasiaoId" name="ocasiaoId">
+          <option value="">Todas</option>
+          <option th:each="ocasiao : ${opcoes.ocasioes}" th:value="${ocasiao.id}"
+                  th:selected="${ocasiao.id == filtro.ocasiaoId}" th:text="${ocasiao.nome}">Almoço</option>
+        </select>
+      </div>
+
+      <div class="mc-campo mc-campo-pequeno">
+        <label for="dificuldade">Dificuldade</label>
+        <select class="mc-input" id="dificuldade" name="dificuldade">
+          <option value="">Todas</option>
+          <option th:each="opcao : ${dificuldades}" th:value="${opcao}" th:selected="${opcao == filtro.dificuldade}"
+                  th:text="${opcao.rotulo}">Fácil</option>
+        </select>
+      </div>
+
+      <div class="mc-campo mc-campo-pequeno">
+        <label for="tempoMaximo">Tempo</label>
+        <select class="mc-input" id="tempoMaximo" name="tempoMaximo">
+          <option value="">Qualquer</option>
+          <option value="15" th:selected="${filtro.tempoMaximo == 15}">Até 15 min</option>
+          <option value="30" th:selected="${filtro.tempoMaximo == 30}">Até 30 min</option>
+          <option value="60" th:selected="${filtro.tempoMaximo == 60}">Até 60 min</option>
+        </select>
+      </div>
+    </div>
+
+    <fieldset class="mc-fieldset" th:unless="${#lists.isEmpty(opcoes.caracteristicas)}">
+      <legend class="mc-legenda-pequena">Características alimentares (a receita precisa ter todas as marcadas)</legend>
+      <div class="mc-opcoes">
+        <label class="mc-opcao" th:each="caracteristica : ${opcoes.caracteristicas}">
+          <input type="checkbox" name="caracteristicaIds" th:value="${caracteristica.id}"
+                 th:checked="${#lists.contains(filtro.caracteristicaIds, caracteristica.id)}">
+          <span th:text="${caracteristica.nome}">Vegetariana</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="mc-formulario-acoes">
+      <button type="submit" class="mc-botao">Buscar</button>
+      <a class="mc-botao mc-botao-secundario" th:href="@{/explorar}" th:unless="${filtro.vazio}">Limpar filtros</a>
+    </div>
+  </form>
+
+  <div class="mc-feed">
+    <div th:replace="~{fragments/alertas :: mensagem}"></div>
+    <p class="mc-resultado" role="status"
+       th:text="${pagina.totalElements == 0 ? 'Nenhuma receita encontrada.' : (pagina.totalElements == 1 ? '1 receita encontrada.' : pagina.totalElements + ' receitas encontradas.')}">19 receitas encontradas.</p>
+
+    <section class="mc-cartao mc-vazio" th:if="${pagina.empty}">
+      <h2>Nada com esses filtros</h2>
+      <p class="mc-texto-sec">Tente tirar algum filtro ou procurar por outra palavra.</p>
+    </section>
+
+    <!-- O th:each fica em um th:block por fora: se estivesse na mesma tag do
+         th:replace, o Thymeleaf faria a troca antes de começar a repetição. -->
+    <th:block th:each="cartao : ${pagina.content}">
+      <article th:replace="~{fragments/cartao-receita :: cartao(${cartao}, 'explorar')}"></article>
+    </th:block>
+
+    <!-- Os filtros vão em campos ocultos, para não se perderem ao trocar de página. -->
+    <div class="mc-lista-rodape" th:if="${pagina.totalPages > 1}">
+      <span th:text="${'Página ' + (pagina.number + 1) + ' de ' + pagina.totalPages}">Página 1 de 2</span>
+      <form class="mc-paginacao" method="get" th:action="@{/explorar}" aria-label="Paginação">
+        <input type="hidden" name="texto" th:value="${filtro.texto}" th:if="${filtro.texto != null}">
+        <input type="hidden" name="categoriaId" th:value="${filtro.categoriaId}" th:if="${filtro.categoriaId != null}">
+        <input type="hidden" name="ocasiaoId" th:value="${filtro.ocasiaoId}" th:if="${filtro.ocasiaoId != null}">
+        <input type="hidden" name="dificuldade" th:value="${filtro.dificuldade}" th:if="${filtro.dificuldade != null}">
+        <input type="hidden" name="tempoMaximo" th:value="${filtro.tempoMaximo}" th:if="${filtro.tempoMaximo != null}">
+        <input type="hidden" name="caracteristicaIds" th:each="id : ${filtro.caracteristicaIds}" th:value="${id}">
+        <th:block th:replace="~{fragments/paginacao :: controles(${pagina})}"></th:block>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>
