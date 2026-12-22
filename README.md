@@ -24,6 +24,19 @@ código é bastante comentado, em português, explicando o porquê de cada decis
 
 Se você está estudando, comece por [Para Estudantes: Aprenda com as Regras de Negócio](#para-estudantes-aprenda-com-as-regras-de-negócio).
 
+## Uso de Inteligência Artificial
+
+Este projeto foi desenvolvido com o apoio de ferramentas de inteligência artificial, usadas para agilizar o trabalho:
+escrever código, testes e documentação.
+
+As decisões são do autor. Foi ele quem definiu os requisitos e as regras de negócio, escolheu entre as alternativas
+propostas, autorizou cada etapa, executou os testes e avaliou o resultado nas telas.
+
+Para quem está estudando, fica o recado: a IA acelera a escrita, mas não substitui o entendimento. Quem não sabe explicar
+a regra não consegue pedir o código certo nem perceber quando ele veio errado. Por isso este material insiste nas regras
+de negócio e nos testes. Código gerado por IA pode conter erros e precisa ser lido, testado e questionado como qualquer
+outro.
+
 ## Para Quem É
 
 | Perfil | O que faz |
